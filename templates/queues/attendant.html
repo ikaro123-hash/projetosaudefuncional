@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Painel do Atendente{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem;">
+
+  <h1 style="margin-bottom: 1rem;">Painel do Atendente</h1>
+
+  <!-- RESUMO -->
+  <div class="card-grid three">
+    <div class="card">
+      <h3>Pacientes na Fila</h3>
+      <p class="meta">{{ queue_count }} aguardando</p>
+    </div>
+
+    <div class="card">
+      <h3>Atendimentos Hoje</h3>
+      <p class="meta">{{ attended_count }} concluídos</p>
+    </div>
+
+    <div class="card">
+      <h3>Chamados Recentemente</h3>
+      <p class="meta">{{ recent_calls }} últimos chamados</p>
+    </div>
+  </div>
+
+  <!-- Fila de Espera -->
+  <section class="card" style="margin-top:2rem;">
+    <h2>Fila de Espera</h2>
+
+    {% if queue %}
+      <table class="table" style="margin-top:1rem; width:100%;">
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Prioridade</th>
+            <th>Horário</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in queue %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>
+              {% if p.priority == "emergencia" %}
+                <span class="badge red">Emergência</span>
+              {% elif p.priority == "urgente" %}
+                <span class="badge orange">Urgente</span>
+              {% else %}
+                <span class="badge green">Normal</span>
+              {% endif %}
+            </td>
+            <td>{{ p.arrival|time:"H:i" }}</td>
+            <td>
+              <!-- Formulário para chamar paciente via POST -->
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ p.id }}">
+                <input type="hidden" name="action" value="in_service">
+                <button type="submit" class="button small">Chamar</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">Nenhum paciente na fila.</div>
+    {% endif %}
+  </section>
+
+  <!-- Histórico de Atendimentos -->
+  <section class="card" style="margin-top:2rem;">
+    <h2>Histórico de Chamados</h2>
+
+    {% if history %}
+      <ul class="list" style="margin-top:1rem;">
+        {% for h in history %}
+          <li>
+            <strong>{{ h.patient.name }}</strong> — chamado às {{ h.time|time:"H:i" }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">Nenhum atendimento registrado hoje.</div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

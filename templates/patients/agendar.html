@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Agendar Consulta - {{ patient.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <section class="card shadow-sm">
+        <h1>Agendar nova consulta</h1>
+        <p class="note">Insira as informações abaixo para marcar sua consulta na rede pública.</p>
+        
+        <form method="post" class="card-grid two" style="margin-top:1.5rem;" novalidate>
+            {% csrf_token %}
+
+            <div>
+                <label class="label" for="{{ form.unit.id_for_label }}">Unidade de Saúde</label>
+                {{ form.unit|add_class:"input"|attr:"placeholder:Ex: UBS Central ou Hospital Regional" }}
+                {% if form.unit.errors %}
+                    <div class="form-errors" style="color: #e74c3c;">{{ form.unit.errors|join:" " }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="label" for="{{ form.specialty.id_for_label }}">Especialidade Médica</label>
+                {{ form.specialty|add_class:"input"|attr:"placeholder:Ex: Clínico Geral, Pediatria" }}
+                {% if form.specialty.errors %}
+                    <div class="form-errors" style="color: #e74c3c;">{{ form.specialty.errors|join:" " }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="label" for="{{ form.date.id_for_label }}">Data Pretendida</label>
+                {{ form.date|add_class:"input" }} {% if form.date.errors %}
+                    <div class="form-errors" style="color: #e74c3c;">{{ form.date.errors|join:" " }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="label" for="{{ form.time.id_for_label }}">Horário Pretendido</label>
+                {{ form.time|add_class:"input" }} {% if form.time.errors %}
+                    <div class="form-errors" style="color: #e74c3c;">{{ form.time.errors|join:" " }}</div>
+                {% endif %}
+            </div>
+
+            <div style="grid-column:1 / -1; margin-top: 1rem;">
+                <button type="submit" class="button" style="width: 100%;">Confirmar e Registrar Consulta</button>
+            </div>
+        </form>
+    </section>
+
+    <hr style="border: none; border-top: 1px solid var(--border); margin: 2rem 0;">
+
+    <section class="card shadow-sm">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+            <h2>Minhas Consultas Agendadas</h2>
+            <span class="badge">{{ appointments.count }} registros</span>
+        </div>
+
+        {% if appointments %}
+            <div style="overflow-x: auto;">
+                <table class="table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Especialidade</th>
+                            <th>Unidade/Local</th>
+                            <th>Data</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                            <tr>
+                                <td><strong>{{ appt.specialty }}</strong></td>
+                                <td>{{ appt.unit }}</td>
+                                <td>{{ appt.date|date:"d/m/Y" }} às {{ appt.time|time:"H:i" }}</td>
+                                <td>
+                                    <span class="badge {% if appt.status == 'confirmado' %}secondary{% else %}outline{% endif %}">
+                                        {{ appt.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 2.5rem; text-align: center; border: 2px dashed var(--border);">
+                <p class="text-muted">Você ainda não registrou nenhuma consulta. Use o formulário acima para agendar.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

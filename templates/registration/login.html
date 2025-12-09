@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Entrar na Saúde Digital 360{% endblock %}
+
+{% block content %}
+<div class="grid-two" style="align-items: center;">
+
+  <section class="card" style="order:2;">
+    <h1 class="text-xl">Entrar na Saúde Digital 360</h1>
+    <p class="note" style="margin-bottom:1.5rem;">
+      Faça login com seu e-mail (ou nome) e senha.
+    </p>
+
+    <form method="post" class="card-grid" novalidate>
+      {% csrf_token %}
+
+      <div>
+        <label class="label" for="{{ form.username.id_for_label }}">E-mail ou Nome de Usuário</label>
+        {{ form.username|attr:"class:input"|attr:"placeholder:seu@email.com ou nome"|attr:"autocomplete:off" }}
+        {% if form.username.errors %}
+          <div class="form-errors">{{ form.username.errors|join:" " }}</div>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.password.id_for_label }}">Senha</label>
+        {{ form.password|attr:"class:input"|attr:"autocomplete:off" }}
+        {% if form.password.errors %}
+          <div class="form-errors">{{ form.password.errors|join:" " }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="button" style="width:100%;">Entrar</button>
+
+      <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <p class="note">Ainda não tem uma conta?</p>
+        <a href="{% url 'accounts:register' %}" class="link-button" style="display: block; margin-top: 0.5rem; font-weight: bold;">
+          Criar uma conta agora
+        </a>
+      </div>
+
+      <p class="note" style="margin-top: 1.5rem;">
+        Ao continuar, você concorda com o uso dos seus dados conforme a LGPD.
+      </p>
+    </form>
+  </section>
+
+  <section class="card" style="order:1; background: rgba(255,255,255,0.7);">
+    <div class="badge">Impacto social</div>
+    <div class="badge secondary" style="margin-left:0.5rem;">Impacto econômico</div>
+    <div class="badge outline" style="margin-left:0.5rem;">Impacto ambiental</div>
+
+    <h2 style="margin-top:1.5rem; font-size:2rem;">
+      Plataforma integrada para a rede pública de saúde
+    </h2>
+
+    <p class="note" style="font-size:1rem;">
+      Prontuário Eletrônico do Paciente (PEP), agendamentos online e gerenciamento
+      de filas com transparência.
+    </p>
+
+    <ul class="list" style="margin-top:1.5rem;">
+      <li>Segurança e LGPD: criptografia e privacidade.</li>
+      <li>Desempenho: páginas carregam em até 2 segundos.</li>
+    </ul>
+  </section>
+
+</div>
+{% endblock %}

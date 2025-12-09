@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Prontuário - {{ patient.name }}{% endblock %}
+{% block content %}
+  <section class="card">
+    <h1>Prontuário eletrônico</h1>
+    <p class="note">CPF {{ patient.formatted_cpf }} • Cartão SUS {{ patient.sus|default:"não informado" }}</p>
+    {% if entries %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Profissional</th>
+            <th>Detalhes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td>{{ entry.date|date:"d/m/Y" }}</td>
+              <td>{{ entry.get_entry_type_display }}</td>
+              <td>{{ entry.professional }}</td>
+              <td>{{ entry.details }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">Nenhum registro encontrado.</div>
+    {% endif %}
+  </section>
+{% endblock %}

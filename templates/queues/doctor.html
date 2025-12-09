@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Painel do Médico{% endblock %}
+
+{% block content %}
+<h1>Painel do Médico</h1>
+
+<!-- Pacientes em atendimento -->
+{% if queue %}
+<table class="table">
+<thead>
+<tr>
+  <th>Paciente</th>
+  <th>Prioridade</th>
+  <th>Chegada</th>
+  <th>Ação</th>
+</tr>
+</thead>
+<tbody>
+{% for p in queue %}
+<tr>
+  <td>{{ p.display_name }}</td>
+  <td>{{ p.get_priority_display }}</td>
+  <td>{{ p.arrival|time:"H:i" }}</td>
+  <td>
+    <form method="post" style="display:inline;">
+      {% csrf_token %}
+      <input type="hidden" name="item_id" value="{{ p.id }}">
+      <button type="submit" class="button small">Concluir Atendimento</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p>Nenhum paciente aguardando atendimento.</p>
+{% endif %}
+
+<!-- Histórico de atendimentos concluídos -->
+<h2>Últimos atendimentos concluídos</h2>
+{% if history %}
+<ul>
+{% for h in history %}
+  <li>{{ h.display_name }} — {{ h.arrival|time:"H:i" }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>Nenhum atendimento registrado.</p>
+{% endif %}
+
+{% endblock %}

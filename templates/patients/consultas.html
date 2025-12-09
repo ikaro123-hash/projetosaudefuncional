@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Minhas Consultas | Saúde Digital 360{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="flex-between mb-4">
+        <h2>Consultas Agendadas</h2>
+        <a href="{% url 'patients:agendar' %}" class="button">Nova Consulta</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if appointments %}
+                <div style="overflow-x: auto;">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Especialidade</th>
+                                <th>Unidade</th>
+                                <th>Data</th>
+                                <th>Horário</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appointments %}
+                                <tr>
+                                    <td><strong>{{ appt.specialty }}</strong></td>
+                                    <td>{{ appt.unit }}</td>
+                                    <td>{{ appt.date|date:"d/m/Y" }}</td>
+                                    <td>{{ appt.time|time:"H:i" }}</td>
+                                    <td>
+                                        {# Lógica de Cores baseada no status real do banco #}
+                                        {% if appt.status == "pendente" %}
+                                            <span class="badge secondary" style="background-color: #f1c40f; color: #000;">Pendente</span>
+                                        {% elif appt.status == "confirmado" %}
+                                            <span class="badge" style="background-color: #2ecc71;">Confirmado</span>
+                                        {% elif appt.status == "cancelado" %}
+                                            <span class="badge outline" style="color: #e74c3c; border-color: #e74c3c;">Cancelado</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ appt.get_status_display|default:"—" }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 2rem; text-align: center;">
+                    <p class="text-muted">Você ainda não possui nenhuma consulta agendada.</p>
+                    <a href="{% url 'patients:agendar' %}" class="link-button">Agende sua primeira consulta aqui</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

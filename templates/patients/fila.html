@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Fila de Atendimento</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% if queue %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Horário</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in queue %}
+                            <tr>
+                                <td>{{ item.paciente }}</td>
+                                <td>{{ item.horario }}</td>
+                                <td>
+                                    {% if item.status == "espera" %}
+                                        <span class="badge bg-warning text-dark">Em espera</span>
+                                    {% elif item.status == "atendendo" %}
+                                        <span class="badge bg-primary">Em atendimento</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Finalizado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            {% else %}
+                <p class="text-muted">Nenhum paciente na fila no momento.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

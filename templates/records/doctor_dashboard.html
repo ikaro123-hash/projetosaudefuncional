@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Painel do Médico | Saúde Digital 360{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <header class="flex-between" style="margin-bottom: 2rem;">
+        <div>
+            <h1>Painel Médico</h1>
+            <p class="meta">Bem-vindo(a), Dr(a). {{ user.get_full_name }}</p>
+        </div>
+        <div class="actions-row">
+            <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="button outline">Sair do Sistema</button>
+            </form>
+            <button class="button">Novo Atendimento</button>
+        </div>
+    </header>
+
+    <section class="card" style="margin-bottom: 1.5rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: flex-end;">
+            <div style="flex-grow: 1;">
+                <label for="{{ filter_form.status.id_for_label }}" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Filtrar por Status:</label>
+                {{ filter_form.status }}
+            </div>
+            <button type="submit" class="button outline">Filtrar</button>
+            <a href="{% url 'queues:doctor' %}" class="link-button" style="font-size: 0.8rem; text-decoration: none;">Limpar</a>
+        </form>
+    </section>
+
+    <div class="grid-two">
+        <section class="card">
+            <h2 style="margin-bottom: 1rem;">Fila de Espera ({{ queue.count }})</h2>
+            
+            <div style="overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Horário</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in queue %}
+                        <tr>
+                            <td><strong>{{ item.patient.get_full_name|default:item.patient.username }}</strong></td>
+                            <td class="meta">{{ item.created_at|date:"H:i" }}</td>
+                            <td>
+                                <span class="badge {% if item.status == 'chamado' %}secondary{% endif %}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if item.status == 'aguardando' %}
+                                    <a href="{% url 'queues:call_patient' item.pk %}" class="link-button">Atender</a>
+                                {% else %}
+                                    <span class="meta">Chamado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr class="empty-state">
+                            <td colspan="4" style="text-align: center; padding: 2rem;">
+                                Nenhum paciente encontrado para este filtro.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="card">
+            <h3 style="margin-bottom: 1.5rem;">Ações Rápidas</h3>
+            <div class="list">
+                <a href="#" class="button secondary" style="justify-content: flex-start;">
+                    <span>📄</span> Emitir Atestado Médico
+                </a>
+                <a href="#" class="button secondary" style="justify-content: flex-start;">
+                    <span>💊</span> Prescrever Medicamentos
+                </a>
+                <a href="#" class="button secondary" style="justify-content: flex-start;">
+                    <span>🔍</span> Consultar Prontuário Antigo
+                </a>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+            <p class="note"><strong>Dica:</strong> Certifique-se de finalizar o atendimento atual para atualizar as estatísticas diárias.</p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

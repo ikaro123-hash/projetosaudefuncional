@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Painel do Médico{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem;">
+
+  <h1 style="margin-bottom: 1rem;">Painel do Médico</h1>
+
+  <!-- Cards Resumo -->
+  <div class="card-grid three">
+    <div class="card">
+      <h3>Consultas de Hoje</h3>
+      <p class="meta">{{ today_count }} consultas agendadas</p>
+    </div>
+
+    <div class="card">
+      <h3>Na Fila de Espera</h3>
+      <p class="meta">{{ queue_count }} pacientes aguardando</p>
+    </div>
+
+    <div class="card">
+      <h3>Prontuários do Dia</h3>
+      <p class="meta">{{ prontuarios_count }} prontuários gerados</p>
+    </div>
+  </div>
+
+
+  <!-- Consultas Agendadas -->
+  <section class="card" style="margin-top:2rem;">
+    <h2>Consultas Agendadas Hoje</h2>
+
+    {% if appointments %}
+      <ul class="list" style="margin-top:1rem;">
+        {% for appt in appointments %}
+          <li style="padding: .7rem 0;">
+            <strong>{{ appt.patient.name }}</strong><br>
+            <span class="meta">
+              {{ appt.specialty }} — {{ appt.date|date:"d/m/Y" }} às {{ appt.time|time:"H:i" }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">Nenhuma consulta marcada para hoje.</div>
+    {% endif %}
+  </section>
+
+
+  <!-- Fila de Espera -->
+  <section class="card" style="margin-top:2rem;">
+    <h2>Fila de Espera</h2>
+
+    {% if queue %}
+      <ul class="list" style="margin-top:1rem;">
+        {% for p in queue %}
+          <li>
+            <strong>{{ p.name }}</strong><br>
+            <span class="meta">Aguardando atendimento</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">Nenhum paciente na fila.</div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

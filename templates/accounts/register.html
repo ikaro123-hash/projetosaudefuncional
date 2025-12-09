@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 3rem auto;" class="card">
+    <h1 class="text-xl">Criar nova conta</h1>
+    <p class="note" style="margin-bottom: 2rem;">Escolha seu perfil de acesso e preencha os dados abaixo.</p>
+
+    <form method="post" class="card-grid" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div style="margin-bottom: 1rem;">
+                <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="form-errors" style="color: red; font-size: 0.8rem;">
+                        {{ field.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="button" style="width: 100%; margin-top: 1rem;">Cadastrar e Entrar</button>
+    </form>
+
+    <div style="margin-top: 1.5rem; text-align: center;">
+        <p class="note">Já possui uma conta?</p>
+        <a href="{% url 'accounts:login' %}" class="link-button">Fazer Login</a>
+    </div>
+</div>
+{% endblock %}

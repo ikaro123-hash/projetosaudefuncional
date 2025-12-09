@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Painel do Paciente - Saúde Digital 360{% endblock %}
+
+{% block content %}
+  <section class="card-grid">
+    
+    <header class="card" style="display:flex; flex-direction:column; gap:0.75rem;">
+      <h1>Bem-vindo(a), {{ patient.name }}</h1>
+      <p class="note" style="font-size:1rem;">
+        Unifique seu atendimento: PEP integrado, agendamentos online e gerenciamento de filas com transparência.
+      </p>
+      <div class="actions-row">
+        <span class="badge">Desempenho: < 2s</span>
+        <span class="badge secondary">Acessível</span>
+        <span class="badge outline">LGPD</span>
+      </div>
+    </header>
+
+    <section class="card-grid two">
+      <article class="card app-card">
+        <div class="badge">PEP</div>
+        <h3>Visualizar Prontuário</h3>
+        <p class="note">Acesse histórico médico, prescrições e atendimentos anteriores.</p>
+        <a class="button" href="{% url 'patients:prontuario' %}">Entrar</a>
+      </article>
+
+      <article class="card app-card">
+        <div class="badge secondary">Online</div>
+        <h3>Agendar Consulta</h3>
+        <p class="note">Escolha local, especialidade e horário disponível.</p>
+        <a class="button" href="{% url 'patients:agendar' %}">Entrar</a>
+      </article>
+
+      <article class="card app-card">
+        <div class="badge outline">Tempo real</div>
+        <h3>Minha Fila</h3>
+        <p class="note">Acompanhe sua posição e tempo estimado de espera.</p>
+        <a class="button" href="{% url 'patients:fila' %}">Entrar</a>
+      </article>
+
+      <article class="card app-card">
+        <div class="badge">Resultados</div>
+        <h3>Exames</h3>
+        <p class="note">Resultados e solicitações de exames em um só lugar.</p>
+        <a class="button" href="{% url 'patients:exames' %}">Entrar</a>
+      </article>
+    </section>
+
+    <aside class="card">
+      <h2>Próximas consultas</h2>
+      {% if appointments %}
+        <ul class="list">
+          {% for appt in appointments %}
+            <li>
+              <strong>{{ appt.specialty }}</strong> em {{ appt.unit }}<br />
+              <span class="meta">{{ appt.date|date:"d/m/Y" }} às {{ appt.time|time:"H:i" }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">Nenhuma consulta futura agendada.</div>
+      {% endif %}
+    </aside>
+
+    <aside class="card">
+      <h2>Últimos registros no PEP</h2>
+      {% if recent_pep %}
+        <ul class="list">
+          {% for entry in recent_pep %}
+            <li>
+              <strong>{{ entry.get_entry_type_display }}</strong> — {{ entry.date|date:"d/m/Y" }}<br />
+              <span class="meta">{{ entry.professional }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">Nenhum registro encontrado no prontuário.</div>
+      {% endif %}
+    </aside>
+
+    <section class="card" style="background: rgba(15,154,173,0.08);">
+      <p class="note">
+        Dica: Seus dados estão protegidos conforme a LGPD e criptografados de ponta a ponta.
+      </p>
+    </section>
+
+  </section>
+{% endblock %}
